@@ -27,17 +27,17 @@
     @apply grid p-6 gap-6;
     grid-template-columns: 1fr 1fr;
     grid-template-rows: auto auto 23.5rem;
-    width: 46rem;
-    max-width: 96vw;
+    width: 40rem;
   }
 }
 
 .panel {
-  @apply p-2.5 w-full rounded-lg bg-slate-800 border border-slate-700 hover:shadow-lg shadow-black transition overflow-visible;
+  @apply p-2 w-full rounded-lg bg-slate-800 overflow-auto;
 }
 
-.panel:has(.historyList) {
-  @apply overflow-hidden flex flex-col;
+.characterClassPanel {
+  grid-column: 1 / -1;
+  overflow: visible;
 }
 
 .customSelectWrap {
@@ -45,15 +45,11 @@
 }
 
 .customSelectBtn {
-  @apply w-full flex items-center justify-between gap-2 font-medium text-slate-50 bg-slate-700 border border-slate-500 hover:bg-slate-600 hover:border-slate-400;
-  min-height: 2.35rem;
-  padding: 0.45rem 0.85rem;
-  font-size: 0.95rem;
+  @apply w-full flex items-center justify-between gap-2 bg-slate-700 text-slate-200 hover:bg-slate-600;
 }
 
 .customSelectBtnOpen {
-  @apply border-sky-400;
-  box-shadow: 0 0 0 2px rgb(56 189 248 / 0.35);
+  @apply bg-slate-600;
 }
 
 .customSelectText {
@@ -61,11 +57,11 @@
 }
 
 .customSelectArrow {
-  @apply flex items-center shrink-0 text-slate-300 transition-transform;
+  @apply shrink-0 transition-transform;
 }
 
 .customSelectBtnOpen .customSelectArrow {
-  @apply rotate-180 text-sky-400;
+  @apply rotate-180;
 }
 
 .customSelectBackdrop {
@@ -73,19 +69,16 @@
 }
 
 .customSelectMenu {
-  @apply absolute left-0 right-0 z-40 max-h-72 overflow-y-auto flex flex-col gap-0.5 p-1.5 rounded-lg bg-slate-900 border border-slate-500;
+  @apply absolute left-0 right-0 z-40 max-h-72 overflow-y-auto flex flex-col p-1.5 rounded-lg bg-slate-900;
   top: calc(100% + 0.35rem);
-  box-shadow: 0 16px 32px -6px rgb(0 0 0 / 0.75);
 }
 
 .customSelectOption {
-  @apply w-full flex items-center justify-start py-1.5 px-2.5 font-normal text-left text-slate-200 bg-transparent border border-transparent shadow-none hover:bg-slate-700 hover:border-slate-600 hover:shadow-none;
-  min-height: auto;
-  font-size: 0.95rem;
+  @apply w-full flex items-center justify-start py-1.5 px-2.5 text-left whitespace-nowrap bg-transparent shadow-none;
 }
 
 .customSelectOptionActive {
-  @apply bg-sky-600/35 border-sky-400/80 text-white font-semibold;
+  background-color: rgb(2 132 199 / 0.35);
 }
 
 .customSelectOptionWrap {
@@ -97,57 +90,38 @@
 }
 
 .customSelectTooltip {
-  @apply fixed z-[60] py-2 px-2.5 rounded-lg text-xs leading-snug text-red-100 bg-slate-900/95 border border-red-400/75 pointer-events-none;
+  @apply fixed z-[60] py-2 px-2.5 rounded-lg text-xs leading-snug text-red-100 bg-slate-900/95 pointer-events-none;
   width: max-content;
   max-width: min(20rem, calc(100vw - 1.5rem));
-  box-shadow: 0 10px 25px -5px rgb(0 0 0 / 0.75);
 }
 
 .customSelectOptionDisabled,
 .customSelectOptionDisabled:hover {
-  @apply opacity-40 cursor-not-allowed text-slate-400 bg-transparent border-transparent shadow-none transform-none;
-}
-
-.panelHorizontal {
-  @apply flex flex-row gap-2 items-center;
-}
-
-.panelMsgPlaceholder {
-  @apply text-slate-400;
+  @apply opacity-40 cursor-not-allowed text-slate-400 bg-transparent shadow-none transform-none;
 }
 
 .statItem {
-  @apply py-1.5 px-2 rounded-lg whitespace-nowrap hover:bg-slate-700/35 transition flex justify-between gap-2;
+  @apply p-2 rounded-lg flex justify-between;
 }
 
 .statItem > span {
   @apply block;
 }
 
+.levelPanel {
+  @apply grid gap-2;
+}
+
+.levelMetrics {
+  @apply grid grid-cols-2 gap-2;
+}
+
 button {
-  @apply cursor-pointer whitespace-nowrap inline-flex items-center justify-center rounded-lg font-semibold text-slate-50 bg-slate-700 border border-slate-500 shadow-sm hover:bg-slate-600 hover:border-slate-400 hover:shadow-md active:translate-y-px active:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 focus-visible:outline-offset-2 transition;
-  min-height: 2.35rem;
-  padding: 0.45rem 0.85rem;
-  font-size: 0.95rem;
-  line-height: 1.3;
+  @apply p-2 rounded-lg bg-slate-700 text-slate-200 hover:bg-slate-600 hover:shadow-lg shadow-slate-950 transition active:bg-slate-500;
 }
 
-.panel > button {
-  @apply w-full mt-1.5;
-}
-
-.currentClassName {
-  @apply font-semibold text-slate-50 whitespace-nowrap overflow-hidden text-ellipsis;
-}
-
-.classActionRow {
-  @apply grid gap-2 mt-1.5;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-}
-
-.secondSealBtn {
-  @apply w-full;
-  padding: 0.45rem 0.6rem;
+.selectRow {
+  @apply flex items-center gap-1.5 min-w-0;
 }
 
 .actionPanel {
@@ -155,59 +129,37 @@ button {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
 
-.actionCol,
-.toggleCol {
-  @apply min-w-0;
-}
-
-.actionCol > button {
+.actionPanel > button {
   @apply w-full;
 }
 
-.actionCol > button:first-child {
-  @apply bg-sky-600 border-sky-400 text-white hover:bg-sky-500 hover:border-sky-300 active:bg-sky-700;
+.actionPanel > button:first-child {
+  @apply bg-sky-600 text-white hover:bg-sky-500 active:bg-sky-700;
 }
 
-.actionCol > button:last-child:hover {
-  @apply bg-rose-700/85 border-rose-400;
-}
-
-.toggleBtn {
-  @apply w-full text-center;
-}
-
-.toggleOff {
-  @apply bg-slate-700 border-slate-500 text-slate-300;
+.actionPanel > button:nth-child(3):hover {
+  background-color: rgb(190 18 60 / 0.85);
 }
 
 .toggleOn {
-  @apply bg-emerald-600 border-emerald-400 text-white hover:bg-emerald-500 hover:border-emerald-300;
-  box-shadow: 0 0 12px rgb(16 185 129 / 0.35);
+  @apply bg-emerald-600 text-white hover:bg-emerald-500;
 }
 
-.inputItem {
-  @apply flex items-center justify-between gap-2.5 p-2 rounded-lg;
-}
-
-.inputItem.classInfoRow {
-  @apply justify-start gap-1.5;
+.selectionStack {
+  @apply flex flex-col items-stretch gap-2 max-w-full mx-auto;
+  width: max-content;
 }
 
 .inputLabel {
   @apply whitespace-nowrap shrink-0;
 }
 
-.flexSelect {
-  @apply flex-1 min-w-0;
-}
-
 .avatar {
-  max-height: 5.2rem;
-  @apply block;
+  @apply max-h-24;
 }
 
 .avatarBtn {
-  @apply relative p-1 shrink-0 bg-slate-900/65 border border-slate-500 hover:border-sky-400 hover:bg-slate-700/85;
+  @apply relative p-1 shrink-0 self-center;
 }
 
 .avatarHint {
@@ -216,12 +168,11 @@ button {
 }
 
 .charPickerOverlay {
-  @apply fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm;
+  @apply fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80;
 }
 
 .charPickerModal {
-  @apply w-full max-w-[44rem] max-h-[85vh] flex flex-col gap-3 p-4 rounded-xl bg-slate-800 border border-slate-500;
-  box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.65);
+  @apply w-full max-w-[44rem] max-h-[85vh] flex flex-col gap-3 p-4 rounded-lg bg-slate-800;
 }
 
 .charPickerHeader {
@@ -238,12 +189,11 @@ button {
 }
 
 .charCard {
-  @apply flex flex-col items-center justify-start gap-1.5 py-2 px-1 bg-slate-900/55 border border-slate-600 hover:bg-slate-700 hover:border-slate-400;
+  @apply flex flex-col items-center justify-start gap-1.5 py-2 px-1;
 }
 
 .charCardActive {
-  @apply bg-sky-600/35 border-sky-400;
-  box-shadow: 0 0 0 1px rgb(56 189 248);
+  background-color: rgb(2 132 199 / 0.35);
 }
 
 .charCardAvatar {
@@ -258,26 +208,12 @@ button {
   @apply text-green-400;
 }
 
-.horizontalBox {
-  @apply flex justify-between items-center gap-3;
-}
-
-.verticalBox {
-  @apply flex flex-col gap-2;
-}
-
 .historyList {
-  @apply flex flex-col gap-1.5 overflow-y-auto;
+  @apply flex flex-col overflow-scroll;
 }
 
 .historyItem {
-  @apply flex justify-start w-full py-1.5 px-2.5 font-normal bg-slate-700/45 border border-slate-600/70 shadow-none hover:bg-slate-700 hover:border-slate-400;
-  min-height: auto;
-  font-size: 0.95rem;
-}
-
-.historyItem:has(> span:not(.secondaryText)) {
-  @apply bg-slate-700/85 border-sky-400/70 border-l-[3px] border-l-sky-400;
+  @apply flex justify-start;
 }
 
 .historyItem > span {

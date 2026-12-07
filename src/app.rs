@@ -53,7 +53,7 @@ pub fn App(cx: Scope) -> impl IntoView {
     rw_character.update(|character| {
       if let Some(window) = web_sys::window() {
         if !window
-          .confirm_with_message("将重置为此人物的初期兵种、等级\n此操作不可撤销")
+          .confirm_with_message("将重置为此角色的初期兵种、等级\n此操作不可撤销")
           .unwrap_or(false)
         {
           return;
@@ -96,7 +96,7 @@ pub fn App(cx: Scope) -> impl IntoView {
     .collect();
   let class_options = move || {
     let ch = character();
-    CLASSES
+    let mut options = CLASSES
       .iter()
       .map(|cls| match ch.validate_change_class(cls) {
         Ok(()) => SelectOption {
@@ -110,7 +110,9 @@ pub fn App(cx: Scope) -> impl IntoView {
           title: Some(err.to_string()),
         },
       })
-      .collect::<Vec<_>>()
+      .collect::<Vec<_>>();
+    options.sort_by_key(|option| option.disabled);
+    options
   };
 
   let lvlLimitReachedClass = move || {
@@ -128,14 +130,13 @@ pub fn App(cx: Scope) -> impl IntoView {
       .map(|it| {
         let name = it.name.clone();
         let name_for_click = name.clone();
-        let name_for_src = name.clone();
         let is_selected = selected == name;
         let card_class = if is_selected {
           "charCard charCardActive"
         } else {
           "charCard"
         };
-        let avatar_src = format!("public/avatar/{}.webp", name_for_src);
+        let avatar_src = format!("public/avatar/{}.webp", name);
 
         view! { cx,
           <button
@@ -157,80 +158,65 @@ pub fn App(cx: Scope) -> impl IntoView {
 
   view! { cx,
     <div class="root">
-      <div class="panel">
-        <div class="inputItem horizontalBox">
+      <div class="panel characterClassPanel">
+        <div class="selectionStack">
           <button
             class="avatarBtn"
-            title="点击展开全部人物"
+            title="点击展开全部角色"
             on:click=move |_| set_show_char_picker.update(|v| *v = !*v)
           >
             <img class="avatar" src=avatar/>
             <span class="avatarHint">"全部"</span>
           </button>
-          <CustomSelect
+          <LabeledSelect
+            label="角色: "
             options=Signal::derive(cx, move || character_options.clone())
             value=Signal::derive(cx, cur_character)
             on_change=select_character
           />
-        </div>
-      </div>
-      <div class="panel">
-        <div class="inputItem classInfoRow">
-          <span class="inputLabel">"兵种: "</span>
-          <span class="currentClassName">{cur_class}</span>
-        </div>
-        <div class="classActionRow">
-          <CustomSelect
+          <LabeledSelect
+            label="兵种: "
             options=Signal::derive(cx, class_options)
             value=Signal::derive(cx, cur_class)
-            trigger_text="转职"
             on_change=select_class
           />
-          <button class="secondSealBtn" on:click=use_second_seal>"横转 满级->1级"</button>
+          <button on:click=use_second_seal>"横转 满级->1级"</button>
         </div>
       </div>
-      <div class="panel">
-        <div>
-          <div class="statItem">
-            <span>"LV: "<span class={lvlLimitReachedClass}>{lv}</span><span class="secondaryText">"/"{lv_max}</span></span>
-          </div>
-          <div class="horizontalBox">
-            <div class="statItem">"隐藏LV: "{hlv}</div>
-            <div class="statItem">"总LV: "{move || lv() + hlv()}</div>
-          </div>
+      <div class="panel levelPanel">
+        <div class="statItem">
+          <span>"LV: "<span class={lvlLimitReachedClass}>{lv}</span><span class="secondaryText">"/"{lv_max}</span></span>
+        </div>
+        <div class="levelMetrics">
+          <div class="statItem">"隐藏LV: "{hlv}</div>
+          <div class="statItem">"总LV: "{move || lv() + hlv()}</div>
         </div>
       </div>
       <div class="panel actionPanel">
-        <div class="verticalBox actionCol">
-          <button on:click=lvl_up>"升级"</button>
-          <button on:click=reset>"重置"</button>
-        </div>
-        <div class="verticalBox toggleCol">
-          <button
-            class=move || if enhanced.get() { "toggleBtn toggleOn" } else { "toggleBtn toggleOff" }
-            on:click=move |_| set_enhanced.update(|it| *it = !*it)
-          >
-            {move || if enhanced.get() { "星玉加护：开" } else { "星玉加护：关" }}
-          </button>
-          <button
-            class=move || if doubled.get() { "toggleBtn toggleOn" } else { "toggleBtn toggleOff" }
-            on:click=move |_| set_doubled.update(|it| *it = !*it)
-          >
-            {move || if doubled.get() { "努力才能：开" } else { "努力才能：关" }}
-          </button>
-        </div>
+        <button on:click=lvl_up>"升级"</button>
+        <button
+          class=move || if enhanced.get() { "toggleOn" } else { "" }
+          on:click=move |_| set_enhanced.update(|it| *it = !*it)
+        >
+          {move || if enhanced.get() { "星玉加护：开" } else { "星玉加护：关" }}
+        </button>
+        <button on:click=reset>"重置"</button>
+        <button
+          class=move || if doubled.get() { "toggleOn" } else { "" }
+          on:click=move |_| set_doubled.update(|it| *it = !*it)
+        >
+          {move || if doubled.get() { "努力才能：开" } else { "努力才能：关" }}
+        </button>
       </div>
       <Stats character=Signal::derive(cx, character)/>
-      <div class="panel">
-        <OperationHistory rw_character=rw_character/>
-      </div>
+      <OperationHistory rw_character=rw_character/>
       {move || {
         if show_char_picker.get() {
           view! { cx,
             <div class="charPickerOverlay" on:click=move |_| set_show_char_picker.set(false)>
               <div class="charPickerModal" on:click=|ev| ev.stop_propagation()>
                 <div class="charPickerHeader">
-                  <span class="charPickerTitle">"选择人物"</span>
+                  <span class="charPickerTitle">"选择角色"</span>
                   <button class="charPickerClose" on:click=move |_| set_show_char_picker.set(false)>"关闭"</button>
                 </div>
                 <div class="charGrid">
@@ -254,18 +240,14 @@ fn Stats(cx: Scope, #[prop(into)] character: Signal<Character>) -> impl IntoView
     Stats::fields()
       .into_iter()
       .map(|it| {
-        (
-          Stats::get_l10n(it),
-          character.get_total_stat(it).unwrap(),
-          character.get_upper_limit(it).unwrap(),
-        )
-      })
-      .map(|(k, stat, limit)| {
+        let label = Stats::get_l10n(it);
+        let stat = character.get_total_stat(it).unwrap();
+        let limit = character.get_upper_limit(it).unwrap();
         let limitReachedClass = if stat == limit { "limitReached" } else { "" };
 
         view! {cx,
           <div class="statItem">
-            <span>{k}": "</span>
+            <span>{label}": "</span>
             <span>
               <span class={limitReachedClass}>{format!("{:.2}", stat as f64 / 100.0)}</span>
               <span class="secondaryText">"/"{limit / 100}</span>
@@ -355,7 +337,9 @@ fn OperationHistory(cx: Scope, rw_character: RwSignal<CharacterWithUndo>) -> imp
   };
 
   view! { cx,
-    <div class="historyList">{items}</div>
+    <div class="panel">
+      <div class="historyList">{items}</div>
+    </div>
   }
 }
 
@@ -367,11 +351,29 @@ struct SelectOption {
 }
 
 #[component]
+fn LabeledSelect<F>(
+  cx: Scope,
+  label: &'static str,
+  #[prop(into)] options: Signal<Vec<SelectOption>>,
+  #[prop(into)] value: Signal<String>,
+  on_change: F,
+) -> impl IntoView
+where
+  F: Fn(String) + Copy + 'static,
+{
+  view! { cx,
+    <div class="selectRow">
+      <span class="inputLabel">{label}</span>
+      <CustomSelect options=options value=value on_change=on_change/>
+    </div>
+  }
+}
+
+#[component]
 fn CustomSelect<F>(
   cx: Scope,
   #[prop(into)] options: Signal<Vec<SelectOption>>,
   #[prop(into)] value: Signal<String>,
-  #[prop(optional)] trigger_text: Option<&'static str>,
   on_change: F,
 ) -> impl IntoView
 where
@@ -392,13 +394,11 @@ where
         }
       >
         <span class="customSelectText">
-          {move || trigger_text.map(|t| t.to_string()).unwrap_or_else(|| value.get())}
+          {move || value.get()}
         </span>
-        <span class="customSelectArrow">
-          <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18">
-            <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/>
-          </svg>
-        </span>
+        <svg class="customSelectArrow" viewBox="0 0 20 20" fill="currentColor" width="18" height="18">
+          <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/>
+        </svg>
       </button>
       {move || {
         if open.get() {

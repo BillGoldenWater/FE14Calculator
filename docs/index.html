@@ -1,26 +1,12 @@
-<!DOCTYPE html>
-<html lang="zh">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="rgb(15 23 42)" />
+<!DOCTYPE html><html lang="zh"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="rgb(15 23 42)">
 
     <title>FE14 Calculator</title>
-    <link rel="stylesheet" href="/styles.css" integrity="sha384-3U3/V+Bt67usN/fGzj2Bz88NRsybtdBGDaaEpM8WknVICyqKaTYPkydLZMO1cfLR"/>
+    <link rel="stylesheet" href="/styles.css">
     
-    
-<script type="module">
-import init, * as bindings from '/fe14_calculator_ui.js';
-
-const wasm = await init({ module_or_path: '/fe14_calculator_ui_bg.wasm' });
-
-
-window.wasmBindings = bindings;
-
-
-dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
-
-</script>
+    <script type="module">import init from '/fe14_calculator_ui.js';await init({module_or_path: '/fe14_calculator_ui_bg.wasm'});</script>
 
     
     
@@ -38,5 +24,8 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
         }
       }
     </script>
-  <link rel="modulepreload" href="/fe14_calculator_ui.js" crossorigin="anonymous" integrity="sha384-Up4LcUm+SKmV0FHDYh3NFubxFcuGXBR6Xu40goBUDydygg6mmotfrNbKcPuSedzP"><link rel="modulepreload" href="/snippets/leptos_reactive-5561073d4cc9ec2d/inline0.js" crossorigin="anonymous" integrity="sha384-d8yvubxSuBtBulKXqV75Cat9GIXWqR6k5Bgu7yCoAeqNsM97ASkJwvRGESa4d7HR"><link rel="preload" href="/fe14_calculator_ui_bg.wasm" crossorigin="anonymous" integrity="sha384-s34clwGzopHfxiiLx+wmtbKDqraiz6cvT8GrOlrzJa6IxD8CF17GMyk6oXaLVmIh" as="fetch" type="application/wasm"></head>
-</html>
+
+<link rel="preload" href="/fe14_calculator_ui_bg.wasm" as="fetch" type="application/wasm" crossorigin="">
+<link rel="modulepreload" href="/fe14_calculator_ui.js"></head>
+<body>
+</body></html>
