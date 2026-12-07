@@ -3,7 +3,6 @@
  *  SPDX-License-Identifier: AGPL-3.0-only
  */
 
-use leptos::ev::Event;
 use leptos::*;
 
 use fe14_calculator_core::character::character_with_undo::{
@@ -23,6 +22,7 @@ pub fn App(cx: Scope) -> impl IntoView {
   );
   let (enhanced, set_enhanced) = create_signal(cx, false);
   let (doubled, set_doubled) = create_signal(cx, false);
+  let (show_char_picker, set_show_char_picker) = create_signal(cx, false);
 
   let update_msg_box = move |msg: String| {
     if let Some(window) = web_sys::window() {
@@ -63,14 +63,12 @@ pub fn App(cx: Scope) -> impl IntoView {
     })
   };
 
-  let select_character = move |ev: Event| {
-    let target_character = event_target_value(&ev);
+  let select_character = move |target_character: String| {
     rw_character.set(CharacterWithUndo::new(
       Character::find(&target_character).unwrap().clone(),
     ))
   };
-  let select_class = move |ev: Event| {
-    let target_class = event_target_value(&ev);
+  let select_class = move |target_class: String| {
     rw_character.update(|character| {
       let result = character.change_class(Class::find(&target_class).unwrap());
       if let Err(err) = result {
@@ -88,18 +86,30 @@ pub fn App(cx: Scope) -> impl IntoView {
     })
   };
 
-  let characters = move || {
-    CHARACTERS
-      .iter()
-      .map(|it| it.name.clone())
-      .map(|it| view! {cx, <option value=it.clone()>{it}</option>})
-      .collect::<Vec<_>>()
-  };
-  let classes = move || {
+  let character_options: Vec<SelectOption> = CHARACTERS
+    .iter()
+    .map(|it| SelectOption {
+      label: it.name.clone(),
+      disabled: false,
+      title: None,
+    })
+    .collect();
+  let class_options = move || {
+    let ch = character();
     CLASSES
       .iter()
-      .map(|it| it.name.clone())
-      .map(|it| view! {cx, <option value=it.clone()>{it}</option>})
+      .map(|cls| match ch.validate_change_class(cls) {
+        Ok(()) => SelectOption {
+          label: cls.name.clone(),
+          disabled: false,
+          title: None,
+        },
+        Err(err) => SelectOption {
+          label: cls.name.clone(),
+          disabled: true,
+          title: Some(err.to_string()),
+        },
+      })
       .collect::<Vec<_>>()
   };
 
@@ -111,24 +121,73 @@ pub fn App(cx: Scope) -> impl IntoView {
     }
   };
 
+  let character_cards = move || {
+    let selected = cur_character();
+    CHARACTERS
+      .iter()
+      .map(|it| {
+        let name = it.name.clone();
+        let name_for_click = name.clone();
+        let name_for_src = name.clone();
+        let is_selected = selected == name;
+        let card_class = if is_selected {
+          "charCard charCardActive"
+        } else {
+          "charCard"
+        };
+        let avatar_src = format!("public/avatar/{}.webp", name_for_src);
+
+        view! { cx,
+          <button
+            class=card_class
+            on:click=move |_| {
+              rw_character.set(CharacterWithUndo::new(
+                Character::find(&name_for_click).unwrap().clone(),
+              ));
+              set_show_char_picker.set(false);
+            }
+          >
+            <img class="charCardAvatar" src=avatar_src loading="lazy"/>
+            <span class="charCardName">{name}</span>
+          </button>
+        }
+      })
+      .collect::<Vec<_>>()
+  };
+
   view! { cx,
     <div class="root">
       <div class="panel">
         <div class="inputItem horizontalBox">
-          <img class="avatar" src=avatar/>
-          <select on:change=select_character prop:value=cur_character>
-            {characters}
-          </select>
+          <button
+            class="avatarBtn"
+            title="点击展开全部人物"
+            on:click=move |_| set_show_char_picker.update(|v| *v = !*v)
+          >
+            <img class="avatar" src=avatar/>
+            <span class="avatarHint">"全部"</span>
+          </button>
+          <CustomSelect
+            options=Signal::derive(cx, move || character_options.clone())
+            value=Signal::derive(cx, cur_character)
+            on_change=select_character
+          />
         </div>
       </div>
       <div class="panel">
-        <div class="inputItem">
-          "兵种: "
-          <select on:change=select_class prop:value=cur_class>
-            {classes}
-          </select>
+        <div class="inputItem classInfoRow">
+          <span class="inputLabel">"兵种: "</span>
+          <span class="currentClassName">{cur_class}</span>
         </div>
-        <button on:click=use_second_seal>"横转"</button>
+        <div class="classActionRow">
+          <CustomSelect
+            options=Signal::derive(cx, class_options)
+            value=Signal::derive(cx, cur_class)
+            trigger_text="转职"
+            on_change=select_class
+          />
+          <button class="secondSealBtn" on:click=use_second_seal>"横转 满级->1级"</button>
+        </div>
       </div>
       <div class="panel">
         <div>
@@ -141,26 +200,49 @@ pub fn App(cx: Scope) -> impl IntoView {
           </div>
         </div>
       </div>
-      <div class="panel horizontalBox">
-        <div class="verticalBox">
+      <div class="panel actionPanel">
+        <div class="verticalBox actionCol">
           <button on:click=lvl_up>"升级"</button>
           <button on:click=reset>"重置"</button>
         </div>
-        <div>
-          <div class="inputItem">
-            "星玉加护: "
-            <input type="checkbox" prop:value=move || enhanced.get() on:click=move |_| {set_enhanced.update(|it| *it = !*it)}/>
-          </div>
-          <div class="inputItem">
-            "努力才能: "
-            <input type="checkbox" prop:value=move || doubled.get() on:click=move |_| {set_doubled.update(|it| *it = !*it)}/>
-          </div>
+        <div class="verticalBox toggleCol">
+          <button
+            class=move || if enhanced.get() { "toggleBtn toggleOn" } else { "toggleBtn toggleOff" }
+            on:click=move |_| set_enhanced.update(|it| *it = !*it)
+          >
+            {move || if enhanced.get() { "星玉加护：开" } else { "星玉加护：关" }}
+          </button>
+          <button
+            class=move || if doubled.get() { "toggleBtn toggleOn" } else { "toggleBtn toggleOff" }
+            on:click=move |_| set_doubled.update(|it| *it = !*it)
+          >
+            {move || if doubled.get() { "努力才能：开" } else { "努力才能：关" }}
+          </button>
         </div>
       </div>
       <Stats character=Signal::derive(cx, character)/>
       <div class="panel">
         <OperationHistory rw_character=rw_character/>
       </div>
+      {move || {
+        if show_char_picker.get() {
+          view! { cx,
+            <div class="charPickerOverlay" on:click=move |_| set_show_char_picker.set(false)>
+              <div class="charPickerModal" on:click=|ev| ev.stop_propagation()>
+                <div class="charPickerHeader">
+                  <span class="charPickerTitle">"选择人物"</span>
+                  <button class="charPickerClose" on:click=move |_| set_show_char_picker.set(false)>"关闭"</button>
+                </div>
+                <div class="charGrid">
+                  {character_cards()}
+                </div>
+              </div>
+            </div>
+          }.into_view(cx)
+        } else {
+          view! { cx, <></> }.into_view(cx)
+        }
+      }}
     </div>
   }
 }
@@ -274,5 +356,143 @@ fn OperationHistory(cx: Scope, rw_character: RwSignal<CharacterWithUndo>) -> imp
 
   view! { cx,
     <div class="historyList">{items}</div>
+  }
+}
+
+#[derive(Clone, PartialEq)]
+struct SelectOption {
+  label: String,
+  disabled: bool,
+  title: Option<String>,
+}
+
+#[component]
+fn CustomSelect<F>(
+  cx: Scope,
+  #[prop(into)] options: Signal<Vec<SelectOption>>,
+  #[prop(into)] value: Signal<String>,
+  #[prop(optional)] trigger_text: Option<&'static str>,
+  on_change: F,
+) -> impl IntoView
+where
+  F: Fn(String) + Copy + 'static,
+{
+  let (open, set_open) = create_signal(cx, false);
+  let (hovered_tooltip, set_hovered_tooltip) =
+    create_signal(cx, Option::<(String, i32, i32)>::None);
+
+  view! { cx,
+    <div class="customSelectWrap">
+      <button
+        type="button"
+        class=move || if open.get() { "customSelectBtn customSelectBtnOpen" } else { "customSelectBtn" }
+        on:click=move |_| {
+          set_hovered_tooltip.set(None);
+          set_open.update(|v| *v = !*v);
+        }
+      >
+        <span class="customSelectText">
+          {move || trigger_text.map(|t| t.to_string()).unwrap_or_else(|| value.get())}
+        </span>
+        <span class="customSelectArrow">
+          <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18">
+            <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/>
+          </svg>
+        </span>
+      </button>
+      {move || {
+        if open.get() {
+          let current = value.get();
+          let items = options
+            .get()
+            .into_iter()
+            .map(|opt| {
+              let label = opt.label;
+              let opt_click = label.clone();
+              let is_active = label == current;
+              let disabled = opt.disabled;
+              let reason = opt.title;
+              let reason_enter = reason.clone();
+              let reason_move = reason.clone();
+              let reason_click = reason.clone();
+              let item_class = match (is_active, disabled) {
+                (true, true) => "customSelectOption customSelectOptionActive customSelectOptionDisabled",
+                (true, false) => "customSelectOption customSelectOptionActive",
+                (false, true) => "customSelectOption customSelectOptionDisabled",
+                (false, false) => "customSelectOption",
+              };
+              view! { cx,
+                <div
+                  class="customSelectOptionWrap"
+                  on:mouseenter=move |ev| {
+                    if let Some(msg) = reason_enter.clone() {
+                      set_hovered_tooltip.set(Some((msg, ev.client_x(), ev.client_y())));
+                    } else {
+                      set_hovered_tooltip.set(None);
+                    }
+                  }
+                  on:mousemove=move |ev| {
+                    if let Some(msg) = reason_move.clone() {
+                      set_hovered_tooltip.set(Some((msg, ev.client_x(), ev.client_y())));
+                    }
+                  }
+                  on:mouseleave=move |_| set_hovered_tooltip.set(None)
+                  on:click=move |ev| {
+                    if let Some(msg) = reason_click.clone() {
+                      set_hovered_tooltip.set(Some((msg, ev.client_x(), ev.client_y())));
+                    }
+                  }
+                >
+                  <button
+                    type="button"
+                    class=item_class
+                    disabled=disabled
+                    on:click=move |_| {
+                      if !disabled {
+                        on_change(opt_click.clone());
+                        set_hovered_tooltip.set(None);
+                        set_open.set(false);
+                      }
+                    }
+                  >
+                    <span>{label}</span>
+                  </button>
+                </div>
+              }
+            })
+            .collect::<Vec<_>>();
+
+          view! { cx,
+            <>
+              <div
+                class="customSelectBackdrop"
+                on:click=move |_| {
+                  set_hovered_tooltip.set(None);
+                  set_open.set(false);
+                }
+              ></div>
+              {move || hovered_tooltip.get().map(|(msg, x, y)| {
+                let vw = web_sys::window()
+                  .and_then(|w| w.inner_width().ok())
+                  .and_then(|v| v.as_f64())
+                  .unwrap_or(800.0) as i32;
+                let left = (x + 12).min((vw - 260).max(12)).max(12);
+                let style = if y < 70 {
+                  format!("left: {}px; top: {}px; transform: translateY(14px);", left, y)
+                } else {
+                  format!("left: {}px; top: {}px; transform: translateY(calc(-100% - 10px));", left, y)
+                };
+                view! { cx,
+                  <div class="customSelectTooltip" style=style>{msg}</div>
+                }
+              })}
+              <div class="customSelectMenu">{items}</div>
+            </>
+          }.into_view(cx)
+        } else {
+          view! { cx, <></> }.into_view(cx)
+        }
+      }}
+    </div>
   }
 }

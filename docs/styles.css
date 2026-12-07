@@ -551,17 +551,19 @@ video {
     padding: 1.5rem;
     grid-template-columns: 1fr 1fr;
     grid-template-rows: auto auto 23.5rem;
-    width: 40rem;
+    width: 46rem;
+    max-width: 96vw;
   }
 }
 
 .panel {
   width: 100%;
-  overflow: auto;
+  overflow: visible;
   border-radius: 0.5rem;
+  border: 1px solid rgb(51 65 85);
   --tw-bg-opacity: 1;
   background-color: rgb(30 41 59 / var(--tw-bg-opacity));
-  padding: 0.5rem;
+  padding: 0.65rem;
   --tw-shadow-color: #000;
   --tw-shadow: var(--tw-shadow-colored);
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-backdrop-filter;
@@ -569,6 +571,153 @@ video {
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-backdrop-filter;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
+}
+
+.panel:has(.historyList) {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.customSelectWrap {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-width: 0;
+}
+
+.customSelectBtn {
+  width: 100%;
+  min-height: 2.35rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: rgb(248 250 252);
+  background-color: rgb(51 65 85);
+  border: 1px solid rgb(100 116 139);
+}
+
+.customSelectBtn:hover {
+  background-color: rgb(71 85 105);
+  border-color: rgb(148 163 184);
+}
+
+.customSelectBtnOpen {
+  border-color: rgb(56 189 248);
+  box-shadow: 0 0 0 2px rgb(56 189 248 / 0.35);
+}
+
+.customSelectText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.customSelectArrow {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: rgb(203 213 225);
+  transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.customSelectBtnOpen .customSelectArrow {
+  transform: rotate(180deg);
+  color: rgb(56 189 248);
+}
+
+.customSelectBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+}
+
+.customSelectMenu {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  max-height: 18rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.35rem;
+  border-radius: 0.5rem;
+  background-color: rgb(15 23 42);
+  border: 1px solid rgb(100 116 139);
+  box-shadow: 0 16px 32px -6px rgb(0 0 0 / 0.75);
+}
+
+.customSelectOption {
+  width: 100%;
+  min-height: auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0.4rem 0.65rem;
+  font-size: 0.95rem;
+  font-weight: 400;
+  text-align: left;
+  color: rgb(226 232 240);
+  background-color: transparent;
+  border: 1px solid transparent;
+  box-shadow: none;
+}
+
+.customSelectOption:hover {
+  background-color: rgb(51 65 85);
+  border-color: rgb(71 85 105);
+  box-shadow: none;
+}
+
+.customSelectOptionActive {
+  background-color: rgb(2 132 199 / 0.35);
+  border-color: rgb(56 189 248 / 0.8);
+  color: rgb(255 255 255);
+  font-weight: 600;
+}
+
+.customSelectOptionWrap {
+  width: 100%;
+  cursor: not-allowed;
+}
+
+.customSelectOptionWrap:has(> .customSelectOption:not(:disabled)) {
+  cursor: pointer;
+}
+
+.customSelectTooltip {
+  position: fixed;
+  width: max-content;
+  max-width: min(20rem, calc(100vw - 1.5rem));
+  z-index: 60;
+  padding: 0.45rem 0.65rem;
+  border-radius: 0.5rem;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: rgb(254 226 226);
+  background-color: rgb(15 23 42 / 0.96);
+  border: 1px solid rgb(248 113 113 / 0.75);
+  box-shadow: 0 10px 25px -5px rgb(0 0 0 / 0.75);
+  pointer-events: none;
+}
+
+.customSelectOptionDisabled,
+.customSelectOptionDisabled:hover {
+  opacity: 0.4;
+  cursor: not-allowed;
+  color: rgb(148 163 184);
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  transform: none;
 }
 
 .panel:hover {
@@ -591,27 +740,18 @@ video {
 
 .statItem {
   border-radius: 0.5rem;
-  padding: 0.5rem;
-  --tw-shadow-color: #020617;
-  --tw-shadow: var(--tw-shadow-colored);
-  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-backdrop-filter;
-  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
-  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-backdrop-filter;
+  padding: 0.45rem 0.5rem;
+  white-space: nowrap;
+  transition-property: color, background-color;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
 }
 
 .statItem:hover {
-  --tw-bg-opacity: 1;
-  background-color: rgb(51 65 85 / var(--tw-bg-opacity));
-  --tw-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-  --tw-shadow-colored: 0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);
-  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
-}
-
-.statItem {
-  display: flex;
-  justify-content: space-between;
+  background-color: rgb(51 65 85 / 0.35);
 }
 
 .statItem > span {
@@ -619,66 +759,298 @@ video {
 }
 
 button {
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.35rem;
   border-radius: 0.5rem;
-  padding: 0.5rem;
-  --tw-shadow-color: #020617;
-  --tw-shadow: var(--tw-shadow-colored);
-  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-backdrop-filter;
-  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
-  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-backdrop-filter;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: rgb(248 250 252);
+  background-color: rgb(51 65 85);
+  border: 1px solid rgb(100 116 139);
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.35);
+  transition-property: color, background-color, border-color, box-shadow, transform;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
 }
 
 button:hover {
-  --tw-bg-opacity: 1;
-  background-color: rgb(51 65 85 / var(--tw-bg-opacity));
-  --tw-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-  --tw-shadow-colored: 0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);
-  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+  background-color: rgb(71 85 105);
+  border-color: rgb(148 163 184);
+  box-shadow: 0 4px 10px -2px rgb(2 6 23 / 0.6);
 }
 
 button:active {
-  --tw-bg-opacity: 1;
-  background-color: rgb(71 85 105 / var(--tw-bg-opacity));
+  transform: translateY(1px);
+  background-color: rgb(51 65 85);
+}
+
+button:focus-visible {
+  outline: 2px solid rgb(56 189 248);
+  outline-offset: 2px;
+}
+
+.panel > button {
+  width: 100%;
+  margin-top: 0.35rem;
+}
+
+.currentClassName {
+  font-weight: 600;
+  color: rgb(248 250 252);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.classActionRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  margin-top: 0.35rem;
+  gap: 0.5rem;
+}
+
+.secondSealBtn {
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+}
+
+.actionPanel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0.5rem;
+}
+
+.actionCol {
+  min-width: 0;
+}
+
+.actionCol > button {
+  width: 100%;
+}
+
+.toggleCol {
+  min-width: 0;
+}
+
+.actionCol > button:first-child {
+  background-color: rgb(2 132 199);
+  border-color: rgb(56 189 248);
+  color: rgb(255 255 255);
+}
+
+.actionCol > button:first-child:hover {
+  background-color: rgb(14 165 233);
+  border-color: rgb(125 211 252);
+}
+
+.actionCol > button:first-child:active {
+  background-color: rgb(3 105 161);
+}
+
+.actionCol > button:last-child:hover {
+  background-color: rgb(190 18 60 / 0.85);
+  border-color: rgb(251 113 133);
+}
+
+.toggleBtn {
+  width: 100%;
+  text-align: center;
+}
+
+.toggleOff {
+  background-color: rgb(51 65 85);
+  border-color: rgb(100 116 139);
+  color: rgb(203 213 225);
+}
+
+.toggleOn {
+  background-color: rgb(5 150 105);
+  border-color: rgb(52 211 153);
+  color: rgb(255 255 255);
+  box-shadow: 0 0 12px rgb(16 185 129 / 0.35);
+}
+
+.toggleOn:hover {
+  background-color: rgb(16 185 129);
+  border-color: rgb(110 231 183);
 }
 
 .inputItem {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.65rem;
   border-radius: 0.5rem;
-  padding: 0.5rem;
+  padding: 0.45rem 0.5rem;
+}
+
+.inputItem.classInfoRow {
+  justify-content: flex-start;
+  gap: 0.35rem;
+}
+
+.inputLabel {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.flexSelect {
+  flex: 1;
+  min-width: 0;
 }
 
 select {
   -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
   border-radius: 0.5rem;
-  padding: 0.5rem;
-  outline: 2px solid transparent;
-  outline-offset: 2px;
-  border-width: 2px;
+  padding: 0.45rem 2rem 0.45rem 0.75rem;
+  outline: none;
+  border-width: 1px;
   border-style: solid;
-  --tw-border-opacity: 1;
-  border-color: rgb(51 65 85 / var(--tw-border-opacity));
-  --tw-bg-opacity: 1;
-  background-color: rgb(30 41 59 / var(--tw-bg-opacity));
+  border-color: rgb(100 116 139);
+  background-color: rgb(51 65 85);
+  color: rgb(248 250 252);
+  font-weight: 500;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23cbd5e1'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z' clip-rule='evenodd'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.55rem center;
+  background-size: 1.1rem 1.1rem;
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.35);
+  transition-property: color, background-color, border-color, box-shadow;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
 }
 
 select:hover {
-  --tw-bg-opacity: 1;
-  background-color: rgb(51 65 85 / var(--tw-bg-opacity));
+  background-color: rgb(71 85 105);
+  border-color: rgb(148 163 184);
 }
 
 select:focus {
-  --tw-border-opacity: 1;
-  border-color: rgb(71 85 105 / var(--tw-border-opacity));
-  --tw-bg-opacity: 1;
-  background-color: rgb(30 41 59 / var(--tw-bg-opacity));
+  border-color: rgb(56 189 248);
+  background-color: rgb(51 65 85);
+  box-shadow: 0 0 0 2px rgb(56 189 248 / 0.35);
 }
 
 .avatar {
-  max-height: 6rem;
+  max-height: 5.2rem;
+  display: block;
+}
+
+.avatarBtn {
+  position: relative;
+  padding: 0.25rem;
+  flex-shrink: 0;
+  background-color: rgb(15 23 42 / 0.65);
+  border: 1px solid rgb(100 116 139);
+}
+
+.avatarBtn:hover {
+  border-color: rgb(56 189 248);
+  background-color: rgb(51 65 85 / 0.85);
+}
+
+.avatarHint {
+  position: absolute;
+  right: 0.25rem;
+  bottom: 0.25rem;
+  font-size: 0.65rem;
+  line-height: 1;
+  padding: 0.15rem 0.3rem;
+  border-radius: 0.25rem;
+  background-color: rgb(2 132 199 / 0.9);
+  color: rgb(255 255 255);
+  font-weight: 600;
+}
+
+.charPickerOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background-color: rgb(2 6 23 / 0.78);
+  backdrop-filter: blur(4px);
+}
+
+.charPickerModal {
+  width: 100%;
+  max-width: 44rem;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background-color: rgb(30 41 59);
+  border: 1px solid rgb(100 116 139);
+  box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.65);
+}
+
+.charPickerHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.charPickerTitle {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: rgb(248 250 252);
+}
+
+.charGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.2rem, 1fr));
+  gap: 0.55rem;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.charCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.35rem;
+  padding: 0.45rem 0.3rem;
+  background-color: rgb(15 23 42 / 0.55);
+  border: 1px solid rgb(71 85 105);
+}
+
+.charCard:hover {
+  background-color: rgb(51 65 85);
+  border-color: rgb(148 163 184);
+}
+
+.charCardActive {
+  background-color: rgb(2 132 199 / 0.35);
+  border-color: rgb(56 189 248);
+  box-shadow: 0 0 0 1px rgb(56 189 248);
+}
+
+.charCardAvatar {
+  width: 3.5rem;
+  height: 3.5rem;
+  object-fit: contain;
+}
+
+.charCardName {
+  font-size: 0.75rem;
+  line-height: 1.15;
+  color: rgb(226 232 240);
+  white-space: nowrap;
 }
 
 .limitReached {
@@ -689,22 +1061,45 @@ select:focus {
 .horizontalBox {
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
 }
 
 .verticalBox {
   display: flex;
   flex-direction: column;
+  gap: 0.5rem;
 }
 
 .historyList {
   display: flex;
   flex-direction: column;
-  overflow: scroll;
+  gap: 0.35rem;
+  overflow-y: auto;
 }
 
 .historyItem {
   display: flex;
   justify-content: flex-start;
+  width: 100%;
+  min-height: auto;
+  padding: 0.4rem 0.65rem;
+  font-size: 0.95rem;
+  font-weight: 400;
+  background-color: rgb(51 65 85 / 0.45);
+  border: 1px solid rgb(71 85 105 / 0.7);
+  box-shadow: none;
+}
+
+.historyItem:hover {
+  background-color: rgb(51 65 85);
+  border-color: rgb(148 163 184);
+}
+
+.historyItem:has(> span:not(.secondaryText)) {
+  background-color: rgb(51 65 85 / 0.85);
+  border-color: rgb(56 189 248 / 0.7);
+  border-left: 3px solid rgb(56 189 248);
 }
 
 .historyItem > span {

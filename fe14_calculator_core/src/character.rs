@@ -142,7 +142,17 @@ impl Character {
     self.get_lv() + self.get_hlv()
   }
 
-  pub fn change_class(&mut self, dst_class: &Class) -> ChResult<()> {
+  /// Validates whether this character can currently change to `dst_class`.
+  pub fn validate_change_class(&self, dst_class: &Class) -> ChResult<()> {
+    if let Some(owner) = dst_class.exclusive_owner() {
+      if owner != self.name {
+        return Err(CharacterError::ExclusiveClassNotAllowed {
+          class: dst_class.name.clone(),
+          owner: owner.to_string(),
+        });
+      }
+    }
+
     let cur_cls = self.get_current_class()?;
 
     if cur_cls.eq(dst_class) && self.get_max_lv()? > self.get_lv() {
@@ -158,12 +168,30 @@ impl Character {
           self.get_lv(),
         ));
       }
-      if cur_cls.r#type == ClassType::Basic && self.get_lv() < 10 {
-        return Err(CharacterError::ChangeToAdvWhenBasicAndLvlNotMeet(
-          self.get_lv(),
-        ));
+      if cur_cls.r#type == ClassType::Basic {
+        if self.get_lv() < 10 {
+          return Err(CharacterError::ChangeToAdvWhenBasicAndLvlNotMeet(
+            self.get_lv(),
+          ));
+        }
+        let allowed = cur_cls.promoted_classes();
+        if !dst_class.is_dlc_free_promotion() && !allowed.contains(&dst_class.name.as_str()) {
+          return Err(CharacterError::InvalidPromotionFromBasic {
+            cur_class: cur_cls.name,
+            dst_class: dst_class.name.clone(),
+            allowed: allowed.join(" / "),
+          });
+        }
       }
     }
+
+    Ok(())
+  }
+
+  pub fn change_class(&mut self, dst_class: &Class) -> ChResult<()> {
+    self.validate_change_class(dst_class)?;
+
+    let cur_cls = self.get_current_class()?;
 
     let mut lv = 1;
 
@@ -216,4 +244,12 @@ pub enum CharacterError {
   ChangeToAdvWhenSpecialAndLvlNotMeet(i32),
   #[error("转职高级兵种需要基础兵种 LV.10, 当前 LV.{0}")]
   ChangeToAdvWhenBasicAndLvlNotMeet(i32),
+  #[error("基础兵种 {cur_class} 只能上级转职为 {allowed}，无法直接转为 {dst_class}")]
+  InvalidPromotionFromBasic {
+    cur_class: String,
+    dst_class: String,
+    allowed: String,
+  },
+  #[error("{class} 为 {owner} 的专属职业，无法转职")]
+  ExclusiveClassNotAllowed { class: String, owner: String },
 }
