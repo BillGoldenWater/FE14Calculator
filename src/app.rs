@@ -382,6 +382,15 @@ where
   let (open, set_open) = create_signal(cx, false);
   let (hovered_tooltip, set_hovered_tooltip) =
     create_signal(cx, Option::<(String, i32, i32)>::None);
+  let min_width = move || {
+    let max_chars = options
+      .get()
+      .iter()
+      .map(|option| option.label.chars().count())
+      .max()
+      .unwrap_or(1);
+    format!("min-width: {max_chars}em;")
+  };
 
   view! { cx,
     <div class="customSelectWrap">
@@ -393,7 +402,7 @@ where
           set_open.update(|v| *v = !*v);
         }
       >
-        <span class="customSelectText">
+        <span class="customSelectText" style=min_width>
           {move || value.get()}
         </span>
         <svg class="customSelectArrow" viewBox="0 0 20 20" fill="currentColor" width="18" height="18">

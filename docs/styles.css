@@ -631,6 +631,7 @@ video {
   display: flex;
   max-height: 18rem;
   flex-direction: column;
+  gap: 0.25rem;
   overflow-y: auto;
   border-radius: 0.5rem;
   --tw-bg-opacity: 1;
@@ -936,6 +937,7 @@ button:active {
 .historyList {
   display: flex;
   flex-direction: column;
+  gap: 0.25rem;
   overflow: scroll;
 }
 
